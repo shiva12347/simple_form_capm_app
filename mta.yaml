@@ -1,0 +1,134 @@
+_schema-version: 3.3.0
+ID: simple_ui5_project_capm
+description: A simple CAP project.
+version: 1.0.0
+modules:
+  - name: simple_ui5_project_capm-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: simple_ui5_project_capm-auth
+      - name: simple_ui5_project_capm-db
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+    build-parameters:
+      builder: npm-ci
+  - name: simple_ui5_project_capm-db-deployer
+    type: hdb
+    path: gen/db
+    requires:
+      - name: simple_ui5_project_capm-db
+    parameters:
+      buildpack: nodejs_buildpack
+  - name: simple_ui5_project_capm-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: simple_ui5_project_capm-destination-service
+        parameters:
+          content-target: true
+      - name: simple_ui5_project_capm_html_repo_host
+        parameters:
+          service-key:
+            name: simple_ui5_project_capm_html_repo_host-key
+      - name: simple_ui5_project_capm-auth
+        parameters:
+          service-key:
+            name: simple_ui5_project_capm-auth-key
+    parameters:
+      content:
+        instance:
+          destinations:
+            - Name: simpleFormApprouter_simple_ui5_project_capm_html_repo_host
+              ServiceInstanceName: simple_ui5_project_capm-html5-app-host-service
+              ServiceKeyName: simple_ui5_project_capm_html_repo_host-key
+              sap.cloud.service: simpleFormApprouter
+            - Authentication: OAuth2UserTokenExchange
+              Name: simpleFormApprouter_simple_ui5_project_capm_auth
+              ServiceInstanceName: simple_ui5_project_capm-auth
+              ServiceKeyName: simple_ui5_project_capm-auth-key
+              sap.cloud.service: simpleFormApprouter
+          existing_destinations_policy: ignore
+    build-parameters:
+      no-source: true
+  - name: simple_ui5_project_capm-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: simple_ui5_project_capm_html_repo_host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - artifacts:
+            - comtrialformui5app.zip
+          name: comtrialformui5app
+          target-path: resources/
+  - name: comtrialformui5app
+    type: html5
+    path: app/form-ui5-app
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms:
+        []
+resources:
+  - name: simple_ui5_project_capm-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        oauth2-configuration:
+          credential-types:
+            - binding-secret
+            - x509
+        tenant-mode: dedicated
+        xsappname: simple_ui5_project_capm-${org}-${space}
+      path: ./xs-security.json
+      service: xsuaa
+      service-plan: application
+  - name: simple_ui5_project_capm-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: simple_ui5_project_capm-destination-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            destinations:
+              - Authentication: NoAuthentication
+                Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://ui5.sap.com
+            existing_destinations_policy: update
+        version: 1.0.0
+      service: destination
+      service-name: simple_ui5_project_capm-destination-service
+      service-plan: lite
+  - name: simple_ui5_project_capm_html_repo_host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-name: simple_ui5_project_capm-html5-app-host-service
+      service-plan: app-host
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production

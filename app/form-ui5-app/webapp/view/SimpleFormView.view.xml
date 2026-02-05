@@ -1,0 +1,41 @@
+<mvc:View xmlns:form="sap.ui.layout.form" controllerName="com.trial.formui5app.controller.SimpleFormView"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m" >
+    <Page id="page" title="{i18n>title}">
+    <VBox class="sapUiSmallMargin" justifyContent="Center"  alignContent="Start">
+    <form:SimpleForm class="sapUiSmallMargin">
+     <Label text="{i18n>firstName}"/>
+     <Input value="{SimpleFormDataModel>/firstName}"/>
+     <Label text="{i18n>lastName}"/>
+     <Input value="{SimpleFormDataModel>/lastName}" />
+      <Label text="{i18n>age}"/>
+     <Input type="Number" value="{SimpleFormDataModel>/age}" />
+      <Label text="{i18n>email}"/>
+     <Input type="Email" value="{SimpleFormDataModel>/email}" />
+        <Label text="{i18n>phoneNumber}"/>
+     <Input type="Number" placeholder="+91: add only 10 digits" value="{SimpleFormDataModel>/phoneNumber}"  maxLength="10" liveChange=".onPhoneNumber"/>
+     <Label text="{i18n>designation}"/>
+     <Input type="Text" value="{SimpleFormDataModel>/designation}"  />
+      <Label text="{i18n>martialStatus}"/>
+      <HBox >
+      <RadioButton text="{i18n>single}" select="onRadioButtonSelected"  
+       selected="{= ${SimpleFormDataModel>/maritialStatus} === ${i18n>single} }" />
+      <RadioButton text="{i18n>married}" select="onRadioButtonSelected"
+        selected="{= ${SimpleFormDataModel>/maritialStatus} === ${i18n>married} }" />
+      </HBox>
+
+    <Label text="{i18n>interestedCourses}"/>
+       <HBox >
+      <CheckBox text="{i18n>CAPM}" select="onCheckBoxSelected"  selected="{= ((${SimpleFormDataModel>/coursesInterested} || []).indexOf(${i18n>CAPM}) > -1) }"/>
+      <CheckBox text="{i18n>UI5}" select="onCheckBoxSelected"  selected="{= ((${SimpleFormDataModel>/coursesInterested} || []).indexOf(${i18n>UI5}) > -1) }"/>
+      <CheckBox text="{i18n>BPA}" select="onCheckBoxSelected"   selected="{= ((${SimpleFormDataModel>/coursesInterested} || []).indexOf(${i18n>BPA}) > -1) }"/>
+      </HBox>
+
+    </form:SimpleForm>
+    <HBox justifyContent="End" alignItems="Center">
+    <Button type="Success" text="Save" press="onSavePressed"/>
+    <Button type="Reject" text="Cancel" press="onCancelPressed"/>
+    </HBox>
+    </VBox>
+    </Page>
+</mvc:View>

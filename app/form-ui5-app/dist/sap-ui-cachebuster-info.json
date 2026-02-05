@@ -1,0 +1,22 @@
+{
+  "controller/App.controller.js": 1770271877458,
+  "Component.js": 1770271877446,
+  "controller/SimpleFormView.controller.js": 1770280156590,
+  "i18n/i18n.properties": 1770281117704,
+  "manifest.json": 1770273797931,
+  "model/models.js": 1770271877454,
+  "model/models-dbg.js": 1770271877454,
+  "model/models.js.map": 1770284652993,
+  "controller/SimpleFormView-dbg.controller.js": 1770280156590,
+  "controller/SimpleFormView.controller.js.map": 1770284653005,
+  "controller/App-dbg.controller.js": 1770271877458,
+  "controller/App.controller.js.map": 1770284652996,
+  "Component-dbg.js": 1770271877446,
+  "Component.js.map": 1770284653003,
+  "Component-preload.js": 1770284653088,
+  "Component-preload.js.map": 1770284653088,
+  "view/SimpleFormView.view.xml": 1770282755240,
+  "view/App.view.xml": 1770271877458,
+  "css/style.css": 1770271877458,
+  "index.html": 1770271877450
+}

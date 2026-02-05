@@ -1,0 +1,1 @@
+using SimpleTableService as service from '../../srv/service';
